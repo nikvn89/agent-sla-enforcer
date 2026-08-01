@@ -2,7 +2,7 @@
 
 A production-grade infrastructure primitive for GenLayer. It locks funds in escrow and acts as a decentralized adjudication layer for A2A (Agent-to-Agent) commerce, autonomously grading deliverables against an SLA.
 
-**Smart Contract (StudioNet):** `0xeAe1aDD8052a30315b638A20CDC98867dB556F17`
+**Smart Contract (StudioNet):** [`0x76964AE0F62beF1Ec9014dEC13505eB3BB71FEF2`](https://explorer-studio.genlayer.com/address/0x76964AE0F62beF1Ec9014dEC13505eB3BB71FEF2)
 
 ## 🧠 Core Innovation: SLA Banding Consensus Strategy
 The critical challenge with using LLMs as oracles is **non-determinism** (variance in output scoring). 
@@ -19,10 +19,10 @@ Consensus is achieved if both nodes map the deliverable into the **exact same en
 
 ## 🛡️ Defensive Programming & Security
 - **Context-window limits:** Deliverable text is hard-capped at 6000 characters to prevent GenVM out-of-memory or timeout errors.
-- **Graceful Fallbacks:** Broken URLs or unparseable JSON gracefully fallback to safe defaults (`EMPTY_DELIVERABLE` or `score: 0`) rather than silently reverting the transaction.
-- **Safe Escrow Payouts:** Funds are safely locked in the contract and distributed pro-rata based on the final SLA Enforcement Band.
+- **Graceful Fallbacks:** Broken URLs or unparseable JSON gracefully fallback to safe defaults (`EMPTY_DELIVERABLE` or `score: 0`) rather than crashing the execution.
+- **Genuinely Payable Escrow & Atomic Payouts:** `create_agreement` strictly requires attached deposit value (`gl.message.value > 0`). Payouts use atomic `gl.transfer()`. If any transfer fails, the transaction reverts to prevent finalizing un-settled agreements.
 
 ## 🛠️ Usage
-- `create_agreement(provider, sla_criteria)`: Client funds escrow and defines strict SLA.
-- `submit_deliverable(agreement_id, url)`: Provider submits work.
-- `enforce_sla(agreement_id)`: Triggers GenVM Non-Deterministic LLM evaluation and disburses escrow automatically.
+- `create_agreement(provider, sla_criteria)`: Client funds escrow with attached deposit (`value`) and defines strict SLA.
+- `submit_deliverable(agreement_id, url)`: Provider submits work URL.
+- `enforce_sla(agreement_id)`: Triggers GenVM Non-Deterministic LLM evaluation and disburses escrow automatically via atomic transfers.
