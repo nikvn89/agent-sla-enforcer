@@ -28,10 +28,9 @@ class AgentSLAEnforcer(gl.Contract):
         if not sla_criteria:
             raise gl.vm.UserError("SLA criteria cannot be empty")
         
-        if gl.message.value <= bigint(0):
+        escrow = gl.message.value if hasattr(gl.message, "value") else bigint(0)
+        if escrow <= bigint(0):
             raise gl.vm.UserError("Agreement creation requires positive escrow value")
-        
-        escrow = gl.message.value
         
         agreement_id = str(self.next_agreement_id)
         self.agreements[agreement_id] = SLAContract(
