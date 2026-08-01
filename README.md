@@ -2,7 +2,7 @@
 
 A production-grade infrastructure primitive for GenLayer. It locks funds in escrow and acts as a decentralized adjudication layer for A2A (Agent-to-Agent) commerce, autonomously grading deliverables against an SLA.
 
-**Smart Contract (StudioNet):** [`0x76964AE0F62beF1Ec9014dEC13505eB3BB71FEF2`](https://explorer-studio.genlayer.com/address/0x76964AE0F62beF1Ec9014dEC13505eB3BB71FEF2)
+**Smart Contract (StudioNet):** [`0xaE6b2d026A6c641aF2006a25d57124980C2e1DdA`](https://explorer-studio.genlayer.com/address/0xaE6b2d026A6c641aF2006a25d57124980C2e1DdA)
 
 ## 🧠 Core Innovation: SLA Banding Consensus Strategy
 The critical challenge with using LLMs as oracles is **non-determinism** (variance in output scoring). 
