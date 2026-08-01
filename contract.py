@@ -28,8 +28,10 @@ class AgentSLAEnforcer(gl.Contract):
         if not sla_criteria:
             raise gl.vm.UserError("SLA criteria cannot be empty")
         
-        # Safely capture attached tokens (escrow) if supported by the runtime
-        escrow = gl.message.value if hasattr(gl.message, "value") else bigint(0)
+        if gl.message.value <= bigint(0):
+            raise gl.vm.UserError("Agreement creation requires positive escrow value")
+        
+        escrow = gl.message.value
         
         agreement_id = str(self.next_agreement_id)
         self.agreements[agreement_id] = SLAContract(
@@ -165,33 +167,27 @@ class AgentSLAEnforcer(gl.Contract):
         
         amt = agr.escrow_amount
         
-        # Calculate status and execute safe payouts
+        # Calculate status and execute atomic payouts
+        # If any gl.transfer fails, transaction reverts and agreement remains unfinalized
         if final_score < 50:
             agr.status = "BREACHED"
-            try:
-                if hasattr(gl, "transfer") and amt > bigint(0):
-                    gl.transfer(agr.client, amt)
-            except Exception:
-                pass
+            if amt > bigint(0):
+                gl.transfer(agr.client, amt)
                 
         elif final_score < 80:
             agr.status = "PARTIAL_COMPLIANCE"
-            try:
-                if hasattr(gl, "transfer") and amt > bigint(0):
-                    half = amt // bigint(2)
-                    if half > bigint(0):
-                        gl.transfer(agr.client, half)
-                        gl.transfer(agr.provider, amt - half)
-            except Exception:
-                pass
+            if amt > bigint(0):
+                half = amt // bigint(2)
+                if half > bigint(0):
+                    gl.transfer(agr.client, half)
+                provider_share = amt - half
+                if provider_share > bigint(0):
+                    gl.transfer(agr.provider, provider_share)
                 
         else:
             agr.status = "FULLY_COMPLIANT"
-            try:
-                if hasattr(gl, "transfer") and amt > bigint(0):
-                    gl.transfer(agr.provider, amt)
-            except Exception:
-                pass
+            if amt > bigint(0):
+                gl.transfer(agr.provider, amt)
 
     @gl.public.view
     def get_agreement(self, agreement_id: str) -> str:
